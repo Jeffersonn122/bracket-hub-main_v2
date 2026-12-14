@@ -1,0 +1,60 @@
+<!-- templates/home.html - Torneios ativos sem emojis -->
+
+<div class="section-title">Torneios Disponíveis</div>
+<div class="event-grid" id="homeEventGrid">
+    {% for ev in featured_events %}
+    <div class="event-card-sgg" 
+         data-jogo="{{ ev.jogo_nome }}" 
+         data-nome="{{ ev.nome|e }}"
+         data-jogo-nome="{{ ev.jogo_nome|e }}"
+         data-plataforma="{{ ev.plataforma|e }}"
+         data-codigo="{{ ev.codigo_convite|e }}"
+         data-limite="{{ ev.limite_vagas }}"
+         data-inscritos="{{ ev.inscritos_qtd }}"
+         data-status="{{ ev.status|e }}"
+         data-participantes='{{ ev.participantes|tojson }}'
+         {% if usuario and usuario.role == 'organizador' and ev.organizador_email == usuario.email %}
+         data-participantes-detalhes='{{ ev.participantes_detalhes|tojson }}'
+         {% else %}
+         data-participantes-detalhes="[]"
+         {% endif %}
+         data-index="{{ ev.index }}"
+         data-pode-conversar="{{ 'true' if ev.pode_conversar else 'false' }}"
+         data-pode-moderar="{{ 'true' if ev.pode_moderar else 'false' }}"
+         data-pode-gerenciar="{{ 'true' if ev.pode_moderar else 'false' }}"
+         onclick="abrirCardTorneio(this)">
+        <img src="{{ ev.banner if ev.banner else 'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=600' }}" class="event-banner" alt="banner">
+        <div class="event-info-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="event-badge-open">{{ ev.status }}</div>
+                <span class="text-warning fw-bold" style="font-size: 0.7rem;">COD: {{ ev.codigo_convite }}</span>
+            </div>
+            <h6 class="event-name-title mt-1">{{ ev.nome }}</h6>
+            <span class="text-muted small">Jogo: {{ ev.jogo_nome }}</span>
+            <div class="text-secondary small mt-2 pt-2 border-top border-dark">
+                Plataforma: {{ ev.plataforma }} <br>
+                Inscritos: {{ ev.inscritos_qtd }} / {{ ev.limite_vagas }}
+            </div>
+            {% if ev.inscricoes_abertas and ev.inscritos_qtd < ev.limite_vagas %}
+                {% if usuario %}
+                    <form action="{{ url_for('inscrever', idx=ev.index) }}" method="post" class="mt-3" onclick="event.stopPropagation()">
+                        <label class="small text-secondary fw-bold" for="nick-{{ ev.index }}">Nickname</label>
+                        <input type="text" id="nick-{{ ev.index }}" name="nick" class="form-control form-control-custom form-control-sm mb-2" value="{{ usuario.nick }}" maxlength="40" required>
+                        {% if ev.campos_inscricao.discord %}
+                            <label class="small text-secondary fw-bold" for="discord-{{ ev.index }}">Discord (opcional)</label>
+                            <input type="text" id="discord-{{ ev.index }}" name="discord" class="form-control form-control-custom form-control-sm mb-2" value="{{ usuario.discord or '' }}" maxlength="100">
+                        {% endif %}
+                        {% if ev.campos_inscricao.time %}
+                            <label class="small text-secondary fw-bold" for="time-{{ ev.index }}">Nome do time (opcional)</label>
+                            <input type="text" id="time-{{ ev.index }}" name="time" class="form-control form-control-custom form-control-sm mb-2" maxlength="80">
+                        {% endif %}
+                        <button type="submit" class="btn btn-sm btn-accent w-100">Inscrever-se</button>
+                    </form>
+                {% else %}
+                    <button type="button" class="btn btn-sm btn-accent w-100 mt-3" onclick="event.stopPropagation(); abrirModalLogin()">Entrar para se inscrever</button>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>

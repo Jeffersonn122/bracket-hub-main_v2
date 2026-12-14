@@ -1,0 +1,62 @@
+<!-- templates/admin_panel.html - Painel admin sem emojis -->
+
+<div class="card-custom">
+    <h4 class="fw-bold mb-4 text-white border-bottom border-secondary pb-2">
+        <span id="txtPainelContexto">Painel de Controle:</span>
+        <span id="txtNomeTorneioFoco" class="text-warning">Selecione um Torneio na Home</span>
+    </h4>
+
+    <section id="eventDetailsPanel" class="event-view-details d-none mb-4" aria-labelledby="eventViewName">
+        <h5 id="eventViewName" class="text-white fw-bold"></h5>
+        <div class="event-view-grid">
+            <div><span>Jogo</span><strong id="eventViewGame"></strong></div>
+            <div><span>Status</span><strong id="eventViewStatus"></strong></div>
+            <div><span>Plataforma</span><strong id="eventViewPlatform"></strong></div>
+            <div><span>Inscritos</span><strong id="eventViewParticipants"></strong></div>
+            <div><span>Código do evento</span><strong id="eventViewCode"></strong></div>
+        </div>
+    </section>
+    
+    <div class="admin-layout">
+        {% if usuario and usuario.role == 'organizador' %}
+        <div class="admin-nav-side" data-manager-only>
+            <button class="admin-nav-btn active" id="admin-btn-jogadores" onclick="switchAdminSubPane('sub-jogadores')">Competidores e Check-in</button>
+            <button class="admin-nav-btn" id="admin-btn-editar" onclick="switchAdminSubPane('sub-editar')">Editar Torneio</button>
+            <button class="admin-nav-btn text-warning fw-bold" id="admin-btn-bracket" onclick="switchAdminSubPane('sub-bracket')">Bracket</button>
+            <button class="admin-nav-btn" id="admin-btn-disputas" onclick="switchAdminSubPane('sub-disputas')">Controle de Disputas</button>
+            <button class="admin-nav-btn" id="admin-btn-overlay" onclick="switchAdminSubPane('sub-overlay')">Transmissao / Overlay OBS</button>
+        </div>
+        {% endif %}
+
+        <div class="admin-pane">
+        {% if usuario and usuario.role == 'organizador' %}
+            <!-- Sub-painel: Jogadores -->
+            <div class="admin-sub-content" id="sub-jogadores" data-manager-only>
+                {% include 'admin_players.html' %}
+            </div>
+
+            <!-- Sub-painel: Editar -->
+            <div class="admin-sub-content d-none" id="sub-editar" data-manager-only>
+                {% include 'admin_edit.html' %}
+            </div>
+        {% endif %}
+
+            <!-- Sub-painel: Bracket -->
+            <div class="admin-sub-content d-none" id="sub-bracket">
+                {% include 'bracket.html' %}
+            </div>
+
+        {% if usuario and usuario.role == 'organizador' %}
+            <!-- Sub-painel: Disputas -->
+            <div class="admin-sub-content d-none" id="sub-disputas" data-manager-only>
+                {% include 'admin_disputes.html' %}
+            </div>
+
+            <!-- Sub-painel: Overlay -->
+            <div class="admin-sub-content d-none" id="sub-overlay" data-manager-only>
+                {% include 'admin_overlay.html' %}
+            </div>
+        {% endif %}
+        </div>
+    </div>
+</div>
