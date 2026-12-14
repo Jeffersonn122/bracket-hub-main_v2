@@ -15,6 +15,7 @@ Abra o PowerShell na pasta do projeto e execute:
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install Flask
+python -m pip install --upgrade pip (em caso de ambientes virtuais)
 python app.py
 ```
 
